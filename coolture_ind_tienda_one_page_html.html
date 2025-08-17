@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coolture IND | Tienda</title>
+  <style>
+    :root{
+      --bg:#0f0f10;--card:#151517;--muted:#a1a1aa;--text:#f5f5f5;--accent:#00e0b8;--accent-2:#6ee7ff;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    .container{width:min(1200px,94%);margin-inline:auto}
+    /* Header fijo */
+    header{position:sticky;top:0;z-index:50;background:rgba(15,15,16,.8);backdrop-filter:blur(8px);border-bottom:1px solid #222}
+    .nav{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand img{height:34px;width:34px;object-fit:contain;border-radius:8px}
+    .brand .name{font-weight:700;letter-spacing:.5px;font-size:14px;color:var(--muted)}
+    .nav-links{display:flex;gap:14px;align-items:center}
+    .pill{padding:8px 12px;border:1px solid #2a2a2e;border-radius:999px;font-size:13px}
+    .pill:hover{border-color:#3a3a40}
+    .cart-btn{display:flex;align-items:center;gap:8px}
+    .badge{background:var(--accent);color:#00100c;padding:2px 8px;border-radius:999px;font-weight:700;font-size:12px}
+
+    /* Hero / Carousel */
+    .section{padding:28px 0}
+    .carousel{display:grid;grid-auto-flow:column;grid-auto-columns:80%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+    .carousel::-webkit-scrollbar{height:8px}
+    .carousel::-webkit-scrollbar-thumb{background:#2a2a2e;border-radius:999px}
+    .slide{position:relative;border-radius:20px;overflow:hidden;background:#111;min-height:220px;scroll-snap-align:start;border:1px solid #242428}
+    .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;filter:saturate(1.05)}
+    .slide .label{position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:12px;border:1px solid #333;font-weight:700}
+    .slide .cta{position:absolute;right:14px;bottom:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#00100c;padding:8px 12px;border-radius:12px;font-weight:800}
+
+    /* Grids */
+    .grid{display:grid;gap:16px}
+    @media(min-width:700px){.carousel{grid-auto-columns:40%}.grid.cols-3{grid-template-columns:repeat(3,1fr)}.grid.cols-4{grid-template-columns:repeat(4,1fr)}}
+
+    .card{background:var(--card);border:1px solid #222;border-radius:18px;overflow:hidden}
+    .card .media{aspect-ratio:1/1;background:#0b0b0c;display:block;position:relative}
+    .card .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .card .info{padding:12px}
+    .price{font-weight:800}
+    .muted{color:var(--muted);font-size:13px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid #2a2a2e;background:#121214;color:var(--text);cursor:pointer}
+    .btn:hover{border-color:#3a3a40}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#00100c;border:none;font-weight:800}
+
+    /* Chips & filters */
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid #2a2a2e;border-radius:999px;padding:8px 12px;font-size:12px;cursor:pointer}
+    .chip.active{background:var(--accent);color:#00100c;border-color:transparent;font-weight:800}
+
+    /* Feature row */
+    .features{display:grid;gap:12px;grid-template-columns:1fr;}
+    @media(min-width:700px){.features{grid-template-columns:1fr 1fr}}
+    .feature{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid #242428;background:#121214}
+
+    /* Footer */
+    footer{margin-top:40px;padding:28px 0;border-top:1px solid #222;color:var(--muted)}
+
+    /* Small helpers */
+    h1,h2{margin:0 0 10px 0}
+    h1{font-size:28px}
+    h2{font-size:22px}
+    .sub{margin-top:-6px;color:var(--muted);font-size:14px}
+    .spacer{height:12px}
+  </style>
+</head>
+<body>
+  <!-- Header fijo con logo siempre visible -->
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <!-- Reemplaza el src por la ruta de tu logo -->
+        <img src="logo.png" alt="Coolture IND logo" />
+        <span class="name">Coolture IND</span>
+      </div>
+      <nav class="nav-links">
+        <a class="pill" href="#categorias">Categorías</a>
+        <a class="pill" href="#destacados">Destacados</a>
+        <a class="pill" href="#catalogo">Catálogo</a>
+        <button class="pill cart-btn" onclick="openCart()" aria-label="Abrir carrito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 6H4M6 6H20L18 14H8L6 6Z" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></svg>
+          <span class="badge" id="cart-count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO: Carousel interactivo -->
+    <section class="section" id="hero">
+      <h1>Estilo que se siente en la piel</h1>
+      <p class="sub">Toca una imagen para ir directo a la categoría.</p>
+      <div class="carousel" id="carousel">
+        <!-- Slides: remeras -> subcategoria remeras; jeans -> jeans; accesorios -> accesorios -->
+        <a class="slide" href="#sub-remeras" data-target="sub-remeras">
+          <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200&auto=format&fit=crop" alt="Remeras"/>
+          <span class="label">Remeras (T-Shirts)</span>
+          <span class="cta">Ver</span>
+        </a>
+        <a class="slide" href="#sub-jeans" data-target="sub-jeans">
+          <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=1200&auto=format&fit=crop" alt="Jeans"/>
+          <span class="label">Jeans (Baggy)</span>
+          <span class="cta">Ver</span>
+        </a>
+        <a class="slide" href="#accesorios" data-target="accesorios">
+          <img src="https://images.unsplash.com/photo-1516478177764-9fe5bd7e9717?q=80&w=1200&auto=format&fit=crop" alt="Accesorios"/>
+          <span class="label">Accesorios</span>
+          <span class="cta">Ver</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Categorías principales -->
+    <section class="section" id="categorias">
+      <h2>Categorías principales</h2>
+      <p class="sub">Navegación rápida: <strong>TOPS</strong> (Parte de arriba), <strong>BOTTOMS</strong> (Parte de abajo), <strong>Accessories</strong> (Accesorios).</p>
+      <div class="grid cols-3">
+        <a class="card" href="#tops" onclick="setMainFilter('tops')">
+          <span class="media"><img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?q=80&w=1200&auto=format&fit=crop" alt="Tops"/></span>
+          <div class="info">
+            <strong>TOPS</strong>
+            <div class="muted">Buzos · Suéteres · Remeras</div>
+          </div>
+        </a>
+        <a class="card" href="#bottoms" onclick="setMainFilter('bottoms')">
+          <span class="media"><img src="https://images.unsplash.com/photo-1516826957135-700dedea698c?q=80&w=1200&auto=format&fit=crop" alt="Bottoms"/></span>
+          <div class="info">
+            <strong>BOTTOMS</strong>
+            <div class="muted">Jeans (Baggy) · Bermudas</div>
+          </div>
+        </a>
+        <a class="card" href="#accesorios" onclick="setMainFilter('accessories')">
+          <span class="media"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop" alt="Accesorios"/></span>
+          <div class="info">
+            <strong>Accessories</strong>
+            <div class="muted">Gorros · Cadenas · etc.</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Destacados -->
+    <section class="section" id="destacados">
+      <h2>Productos destacados</h2>
+      <p class="sub">Elegí qué mostrar primero para acelerar la compra.</p>
+      <div class="grid cols-4" id="featured-grid"></div>
+    </section>
+
+    <!-- Beneficios / iconos -->
+    <section class="section">
+      <div class="features">
+        <div class="feature">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12C3 7.582 6.582 4 11 4C15.418 4 19 7.582 19 12C19 16.418 15.418 20 11 20C6.582 20 3 16.418 3 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12H14M12 8V16" stroke="currentColor" stroke-width="1.5"/></svg>
+          <div>
+            <strong>Aceptamos transferencia y efectivo</strong>
+            <div class="muted">Métodos simples, sin vueltas.</div>
+          </div>
+        </div>
+        <div class="feature">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7H21V17H3V7Z" stroke="currentColor" stroke-width="1.5"/><path d="M7 17L9 20H15L17 17" stroke="currentColor" stroke-width="1.5"/></svg>
+          <div>
+            <strong>Envíos a todo el país</strong>
+            <div class="muted">Desde Córdoba al mapa entero.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo con filtros -->
+    <section class="section" id="catalogo">
+      <h2>Catálogo</h2>
+      <p class="sub">Filtrá por categoría principal y subcategoría.</p>
+      <div class="chips" style="margin-bottom:10px">
+        <button class="chip active" data-main="all" onclick="setMainFilter('all')">Todo</button>
+        <button class="chip" data-main="tops" onclick="setMainFilter('tops')">TOPS</button>
+        <button class="chip" data-main="bottoms" onclick="setMainFilter('bottoms')">BOTTOMS</button>
+        <button class="chip" data-main="accessories" onclick="setMainFilter('accessories')">Accessories</button>
+      </div>
+      <div class="chips" id="subchips" style="margin-bottom:18px"></div>
+      <div class="grid cols-4" id="catalog-grid"></div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div class="grid">
+      <div>
+        <strong>Coolture IND</strong><br/>
+        <span class="muted">Moda adolescente · Minimal · Vintage · Street</span>
+      </div>
+      <div>
+        <div class="muted">Contacto: <a href="https://wa.me/5493571356591" target="_blank">+54 9 3571 356591 (WhatsApp)</a></div>
+        <div class="muted">Instagram: @coolture.ind</div>
+      </div>
+      <div>
+        <div class="muted">Categorías destacadas: Remeras · Jeans (Baggy) · Buzos</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Carrito modal simple -->
+  <div id="cart-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); z-index:60; align-items:center; justify-content:center;">
+    <div style="width:min(620px,92%); background:#111; border:1px solid #242428; border-radius:16px; padding:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Tu carrito</strong>
+        <button class="btn" onclick="closeCart()">Cerrar</button>
+      </div>
+      <div id="cart-items" class="grid" style="margin-top:12px"></div>
+      <div class="spacer"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="muted">Total: <strong id="cart-total">$0</strong></div>
+        <button class="btn-primary" onclick="checkoutWhatsApp()">Finalizar compra</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Datos de ejemplo (editalos con tus productos reales) ---
+    const PRODUCTS = [
+      // TOPS
+      {id:'remera-1', name:'Remera Minimal Logo', price:16000, main:'tops', sub:'remeras', img:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?q=80&w=1200&auto=format&fit=crop', featured:true},
+      {id:'buzo-1', name:'Buzo Oversize', price:28000, main:'tops', sub:'buzos', img:'https://images.unsplash.com/photo-1520975682031-aec60b19d8f0?q=80&w=1200&auto=format&fit=crop', featured:true},
+      {id:'sueter-1', name:'Suéter Textura', price:18500, main:'tops', sub:'sueteres', img:'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=1200&auto=format&fit=crop'},
+      {id:'remera-2', name:'Remera Vintage', price:16000, main:'tops', sub:'remeras', img:'https://images.unsplash.com/photo-1520975922284-9f1b5772a543?q=80&w=1200&auto=format&fit=crop'},
+
+      // BOTTOMS
+      {id:'jean-1', name:'Jean Baggy Celeste', price:22500, main:'bottoms', sub:'jeans-baggy', img:'https://images.unsplash.com/photo-1562157873-818bc0726f68?q=80&w=1200&auto=format&fit=crop', featured:true},
+      {id:'bermuda-1', name:'Bermuda Denim', price:19500, main:'bottoms', sub:'bermudas', img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1200&auto=format&fit=crop'},
+
+      // ACCESSORIES
+      {id:'gorro-1', name:'Beanie (Gorro)', price:12000, main:'accessories', sub:'gorros', img:'https://images.unsplash.com/photo-1618354691438-25bc04584e44?q=80&w=1200&auto=format&fit=crop', featured:true},
+      {id:'cadena-1', name:'Cadena Acero', price:9500, main:'accessories', sub:'cadenas', img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200&auto=format&fit=crop'},
+    ];
+
+    const SUBS = {
+      tops:[
+        {key:'buzos', label:'Buzos'},
+        {key:'sueteres', label:'Suéteres'},
+        {key:'remeras', label:'Remeras'}
+      ],
+      bottoms:[
+        {key:'jeans-baggy', label:'Jeans (Baggy)'},
+        {key:'bermudas', label:'Bermudas'}
+      ],
+      accessories:[
+        {key:'gorros', label:'Gorros'},
+        {key:'cadenas', label:'Cadenas'}
+      ]
+    };
+
+    // Estado UI
+    let mainFilter = 'all';
+    let subFilter = 'all';
+    const cart = new Map(); // id -> {product, qty}
+
+    const elFeatured = document.getElementById('featured-grid');
+    const elCatalog = document.getElementById('catalog-grid');
+    const elSubchips = document.getElementById('subchips');
+
+    function money(n){
+      return new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS', maximumFractionDigits:0}).format(n);
+    }
+
+    function renderFeatured(){
+      const items = PRODUCTS.filter(p=>p.featured);
+      elFeatured.innerHTML = items.map(cardHTML).join('');
+    }
+
+    function renderSubchips(){
+      const options = mainFilter==='all' ? [] : (SUBS[mainFilter]||[]);
+      elSubchips.innerHTML = [
+        '<button class="chip '+(subFilter==='all'?'active':'')+'" onclick="setSubFilter(\'all\')">Todas</button>',
+        ...options.map(s=>`<button class="chip ${subFilter===s.key?'active':''}" onclick="setSubFilter('${s.key}')">${s.label}</button>`)
+      ].join('');
+    }
+
+    function renderCatalog(){
+      let items = PRODUCTS.slice();
+      if(mainFilter!=='all') items = items.filter(p=>p.main===mainFilter);
+      if(subFilter!=='all') items = items.filter(p=>p.sub===subFilter);
+      elCatalog.innerHTML = items.map(cardHTML).join('');
+      // anclas para los toques del carrusel
+      const anchors = {
+        'sub-remeras': () => { setMainFilter('tops'); setSubFilter('remeras'); },
+        'sub-jeans': () => { setMainFilter('bottoms'); setSubFilter('jeans-baggy'); },
+        'accesorios': () => { setMainFilter('accessories'); setSubFilter('all'); }
+      };
+      Object.entries(anchors).forEach(([id,fn])=>{
+        if(location.hash === '#'+id){ fn(); }
+      });
+    }
+
+    function cardHTML(p){
+      return `
+        <div class="card">
+          <span class="media"><img src="${p.img}" alt="${p.name}"/></span>
+          <div class="info">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-weight:700">${p.name}</div>
+                <div class="muted">${labelMain(p.main)} · ${labelSub(p.sub)}</div>
+              </div>
+              <div class="price">${money(p.price)}</div>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn" onclick='addToCart("${p.id}")'>Agregar al carrito</button>
+          </div>
+        </div>`;
+    }
+
+    function labelMain(k){
+      return k==='tops'?'TOPS':k==='bottoms'?'BOTTOMS':'Accessories';
+    }
+    function labelSub(k){
+      const all = Object.values(SUBS).flat();
+      const f = all.find(x=>x.key===k); return f?f.label:k;
+    }
+
+    function setMainFilter(k){
+      mainFilter = k; subFilter='all';
+      document.querySelectorAll('.chips [data-main]')?.forEach(btn=>{
+        btn.classList.toggle('active', btn.getAttribute('data-main')===k);
+      });
+      renderSubchips();
+      renderCatalog();
+      if(k==='tops') location.hash = '#tops';
+      if(k==='bottoms') location.hash = '#bottoms';
+      if(k==='accessories') location.hash = '#accesorios';
+    }
+
+    function setSubFilter(k){
+      subFilter = k; renderSubchips(); renderCatalog();
+    }
+
+    // --- Carrito ---
+    function addToCart(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return;
+      const it = cart.get(id) || {product:p, qty:0};
+      it.qty += 1; cart.set(id, it);
+      updateCartBadge();
+    }
+
+    function updateCartBadge(){
+      const count = Array.from(cart.values()).reduce((n,i)=>n+i.qty,0);
+      document.getElementById('cart-count').textContent = count;
+    }
+
+    function openCart(){
+      const el = document.getElementById('cart-items');
+      const items = Array.from(cart.values());
+      if(items.length===0){ el.innerHTML = '<div class="muted">Tu carrito está vacío.</div>'; }
+      else{
+        el.innerHTML = items.map(i=>`
+          <div class="card" style="display:flex; align-items:center; gap:12px; padding:8px;">
+            <img src="${i.product.img}" alt="${i.product.name}" style="width:64px;height:64px;object-fit:cover;border-radius:12px"/>
+            <div style="flex:1">
+              <div style="font-weight:700">${i.product.name}</div>
+              <div class="muted">${labelMain(i.product.main)} · ${labelSub(i.product.sub)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn" onclick='decQty("${i.product.id}")'>-</button>
+              <span>${i.qty}</span>
+              <button class="btn" onclick='incQty("${i.product.id}")'>+</button>
+            </div>
+            <div class="price">${money(i.product.price * i.qty)}</div>
+          </div>`).join('');
+      }
+      document.getElementById('cart-total').textContent = money(items.reduce((n,i)=>n+i.product.price*i.qty,0));
+      document.getElementById('cart-modal').style.display = 'flex';
+    }
+
+    function closeCart(){
+      document.getElementById('cart-modal').style.display = 'none';
+    }
+
+    function incQty(id){ const it = cart.get(id); if(it){ it.qty++; cart.set(id,it); openCart(); updateCartBadge(); } }
+    function decQty(id){ const it = cart.get(id); if(it){ it.qty--; if(it.qty<=0) cart.delete(id); else cart.set(id,it); openCart(); updateCartBadge(); } }
+
+    function checkoutWhatsApp(){
+      const items = Array.from(cart.values());
+      if(items.length===0){ alert('Tu carrito está vacío'); return; }
+      const resumen = items.map(i=>`- ${i.qty} x ${i.product.name} (${labelMain(i.product.main)} / ${labelSub(i.product.sub)}) — ${money(i.product.price*i.qty)}`).join('%0A');
+      const total = items.reduce((n,i)=>n+i.product.price*i.qty,0);
+      const texto = `Hola! Quiero realizar la compra en *Coolture IND*:%0A${resumen}%0A%0ATotal: ${money(total)}%0A%0AMétodo de pago: transferencia/efectivo%0ADirección de envío:`;
+      // Formato WhatsApp Argentina: 549 + código de área + número, sin + ni 0
+      const phone = '5493571356591';
+      const url = `https://wa.me/${phone}?text=${texto}`;
+      window.open(url, '_blank');
+    }
+
+    // Inicialización
+    renderFeatured();
+    renderSubchips();
+    renderCatalog();
+  </script>
+</body>
+</html>
